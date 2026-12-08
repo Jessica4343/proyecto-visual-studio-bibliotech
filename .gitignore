@@ -1,0 +1,20 @@
+# Dependencias y compilaciones
+node_modules/
+.next/
+dist/
+out/
+
+# Variables de entorno y secretos (NUNCA subir a GitHub)
+.env
+.env.local
+.env.*.local
+
+# Datos locales y reportes de pruebas
+data/
+public/uploads/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+Thumbs.db
