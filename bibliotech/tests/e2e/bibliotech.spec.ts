@@ -75,15 +75,20 @@ test.describe('BiblioTech — Suite End-to-End Integral', () => {
     await page.goto(`/libros?search=${encodeURIComponent(uniqueTitle)}`);
     await expect(page.getByText(uniqueTitle)).toBeVisible();
 
-    // Registrar nuevo lector
+    // Registrar nuevo lector y comprobar filtros en vivo (solo letras en nombre / solo números en documento)
     await page.goto('/lectores');
     await expect(page.getByRole('heading', { name: /Gestión de Lectores/i })).toBeVisible();
     await page.getByRole('button', { name: /Registrar lector/i }).click();
-    await page.fill('#rdr-name', `Lector QA ${suffix}`);
-    await page.fill('#rdr-doc', uniqueDoc);
+    const letterTag = testInfo.project.name.startsWith('mobile') ? 'Movil' : 'Escritorio';
+    await page.fill('#rdr-name', `Lector Prueba ${letterTag} 12345`);
+    await expect(page.locator('#rdr-name')).toHaveValue(`Lector Prueba ${letterTag} `);
+    await page.fill('#rdr-doc', `abc${uniqueDoc}xyz`);
+    await expect(page.locator('#rdr-doc')).toHaveValue(uniqueDoc);
+    await page.fill('#rdr-phone', '099abc123456');
+    await expect(page.locator('#rdr-phone')).toHaveValue('099123456');
     await page.fill('#rdr-email', uniqueEmail);
     await page.getByRole('button', { name: /^Guardar$/i }).click();
-    await expect(page.getByText(`Lector QA ${suffix}`)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(`Lector Prueba ${letterTag}`)).toBeVisible({ timeout: 10000 });
 
     // Registrar préstamo y luego devolución
     await page.goto('/prestamos');

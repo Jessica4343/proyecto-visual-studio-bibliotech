@@ -12,13 +12,22 @@ import {
   validateFinePayment,
 } from '@/domain/rules';
 import {
+  authorSchema,
   bookSchema,
+  categorySchema,
   copySchema,
   loginSchema,
   readerSchema,
   recordPaymentSchema,
   registerReaderSchema,
 } from '@/validators/schemas';
+import {
+  filterAuthorName,
+  filterDecimalOnly,
+  filterDigitsOnly,
+  filterIsbn,
+  filterLettersOnly,
+} from '@/lib/inputFilters';
 import {
   assertAuthenticated,
   assertPermission,
@@ -103,6 +112,53 @@ describe('Validaciones de formularios (Zod)', () => {
 
     expect(recordPaymentSchema.safeParse({ amount: 0, paymentMethod: 'EFECTIVO' }).success).toBe(false);
     expect(recordPaymentSchema.safeParse({ amount: 4.5, paymentMethod: 'TRANSFERENCIA' }).success).toBe(true);
+  });
+
+  it('rechaza números en campos de solo letras y rechaza letras en campos de solo números', () => {
+    // Solo letras: rechaza dígitos en nombres, categorías, nacionalidades, idioma y editorial
+    expect(
+      readerSchema.safeParse({
+        documentId: '1755511122',
+        fullName: 'Pedro123 Torres',
+        email: 'pedro@correo.com',
+        status: 'ACTIVO',
+      }).success
+    ).toBe(false);
+
+    expect(categorySchema.safeParse({ name: 'Ciencia 2026' }).success).toBe(false);
+    expect(authorSchema.safeParse({ fullName: 'Autor 99', nationality: 'Ecuador1' }).success).toBe(false);
+    expect(
+      bookSchema.safeParse({
+        isbn: '978-0132350884',
+        title: 'Libro Válido',
+        categoryId: 'cat-01',
+        authorIds: ['aut-01'],
+        publisher: 'Editorial 123',
+        publicationYear: 2025,
+        language: 'Español2',
+        description: 'Descripción suficientemente extensa para pasar validación.',
+      }).success
+    ).toBe(false);
+
+    // Solo números: rechaza letras en documento, teléfono, año y páginas
+    expect(
+      readerSchema.safeParse({
+        documentId: 'ABC123456',
+        fullName: 'Pedro Torres',
+        email: 'pedro@correo.com',
+        phone: '099abc123',
+        status: 'ACTIVO',
+      }).success
+    ).toBe(false);
+
+    expect(authorSchema.safeParse({ fullName: 'María López', birthYear: '19ab' }).success).toBe(false);
+
+    // Filtros de entrada en tiempo real
+    expect(filterLettersOnly('Ana123 María!@#')).toBe('Ana María');
+    expect(filterAuthorName('Robert C. Martin 42!')).toBe('Robert C. Martin ');
+    expect(filterDigitsOnly('17ab20cd01')).toBe('172001');
+    expect(filterIsbn('978-abc0132350884')).toBe('978-0132350884');
+    expect(filterDecimalOnly('12abc.345.6')).toBe('12.34');
   });
 });
 

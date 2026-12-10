@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Search, Pencil, Ban, CheckCircle2, History } from 'lucide-react';
 import type { Fine, Loan, Payment, Reader, Reservation } from '@/types/models';
 import { readerSchema } from '@/validators/schemas';
+import { onDigitsOnlyInput, onLettersOnlyInput } from '@/lib/inputFilters';
 import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LoadingState, EmptyState, ErrorBanner } from '@/components/ui/FeedbackStates';
@@ -253,17 +254,18 @@ export default function ReadersAdminPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate>
           <div className="sm:col-span-2">
             <label htmlFor="rdr-name" className="mb-1 block text-xs font-semibold text-biblio-ink">Nombre completo *</label>
-            <input id="rdr-name" {...register('fullName')} className="input-field" />
+            <input id="rdr-name" type="text" onInput={onLettersOnlyInput} {...register('fullName')} className="input-field" />
             {errors.fullName && <p className="mt-1 text-xs text-red-600">{errors.fullName.message}</p>}
           </div>
           <div>
             <label htmlFor="rdr-doc" className="mb-1 block text-xs font-semibold text-biblio-ink">Documento de identidad *</label>
-            <input id="rdr-doc" {...register('documentId')} className="input-field" />
+            <input id="rdr-doc" type="text" inputMode="numeric" maxLength={20} onInput={onDigitsOnlyInput} {...register('documentId')} className="input-field" />
             {errors.documentId && <p className="mt-1 text-xs text-red-600">{errors.documentId.message}</p>}
           </div>
           <div>
             <label htmlFor="rdr-phone" className="mb-1 block text-xs font-semibold text-biblio-ink">Teléfono</label>
-            <input id="rdr-phone" {...register('phone')} className="input-field" />
+            <input id="rdr-phone" type="tel" inputMode="numeric" maxLength={15} onInput={onDigitsOnlyInput} {...register('phone')} className="input-field" />
+            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="rdr-email" className="mb-1 block text-xs font-semibold text-biblio-ink">Correo electrónico *</label>

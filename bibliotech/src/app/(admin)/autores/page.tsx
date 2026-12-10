@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import type { Author } from '@/types/models';
 import { authorSchema } from '@/validators/schemas';
+import { onAuthorNameInput, onDigitsOnlyInput, onLettersHyphenInput } from '@/lib/inputFilters';
 import { Modal, ConfirmModal } from '@/components/ui/Modal';
 import { LoadingState, EmptyState, ErrorBanner } from '@/components/ui/FeedbackStates';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -172,17 +173,19 @@ export default function AuthorsAdminPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div>
             <label htmlFor="aut-name" className="mb-1 block text-xs font-semibold text-biblio-ink">Nombre completo *</label>
-            <input id="aut-name" {...register('fullName')} className="input-field" />
+            <input id="aut-name" type="text" onInput={onAuthorNameInput} {...register('fullName')} className="input-field" />
             {errors.fullName && <p className="mt-1 text-xs text-red-600">{errors.fullName.message}</p>}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="aut-nat" className="mb-1 block text-xs font-semibold text-biblio-ink">Nacionalidad</label>
-              <input id="aut-nat" {...register('nationality')} className="input-field" />
+              <input id="aut-nat" type="text" onInput={onLettersHyphenInput} {...register('nationality')} className="input-field" />
+              {errors.nationality && <p className="mt-1 text-xs text-red-600">{errors.nationality.message}</p>}
             </div>
             <div>
               <label htmlFor="aut-year" className="mb-1 block text-xs font-semibold text-biblio-ink">Año de nacimiento</label>
-              <input id="aut-year" type="number" {...register('birthYear')} className="input-field" />
+              <input id="aut-year" type="text" inputMode="numeric" maxLength={4} onInput={onDigitsOnlyInput} {...register('birthYear')} className="input-field" />
+              {errors.birthYear && <p className="mt-1 text-xs text-red-600">{errors.birthYear.message}</p>}
             </div>
           </div>
           <div>

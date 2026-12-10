@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import type { Category } from '@/types/models';
 import { categorySchema } from '@/validators/schemas';
+import { onLettersOnlyInput } from '@/lib/inputFilters';
 import { Modal, ConfirmModal } from '@/components/ui/Modal';
 import { LoadingState, EmptyState, ErrorBanner } from '@/components/ui/FeedbackStates';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -142,7 +143,7 @@ export default function CategoriesAdminPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div>
             <label htmlFor="cat-name" className="mb-1 block text-xs font-semibold text-biblio-ink">Nombre *</label>
-            <input id="cat-name" {...register('name')} className="input-field" />
+            <input id="cat-name" type="text" onInput={onLettersOnlyInput} {...register('name')} className="input-field" />
             {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
           </div>
           <div>

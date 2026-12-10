@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Search, Pencil, Trash2, Upload, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Author, Book, Category } from '@/types/models';
 import { bookSchema } from '@/validators/schemas';
+import { onDigitsOnlyInput, onIsbnInput, onLettersOnlyInput, onPublisherInput } from '@/lib/inputFilters';
 import { Modal, ConfirmModal } from '@/components/ui/Modal';
 import { LoadingState, EmptyState, ErrorBanner } from '@/components/ui/FeedbackStates';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -413,7 +414,7 @@ function BooksAdminContent() {
             <label htmlFor="book-isbn" className="mb-1 block text-xs font-semibold text-biblio-ink">
               ISBN *
             </label>
-            <input id="book-isbn" {...register('isbn')} className="input-field" placeholder="978-0132350884" />
+            <input id="book-isbn" type="text" inputMode="numeric" onInput={onIsbnInput} {...register('isbn')} className="input-field" placeholder="978-0132350884" />
             {errors.isbn && <p className="mt-1 text-xs text-red-600">{errors.isbn.message}</p>}
           </div>
 
@@ -444,7 +445,7 @@ function BooksAdminContent() {
             <label htmlFor="book-publisher" className="mb-1 block text-xs font-semibold text-biblio-ink">
               Editorial *
             </label>
-            <input id="book-publisher" {...register('publisher')} className="input-field" placeholder="Ej. O'Reilly Media" />
+            <input id="book-publisher" type="text" onInput={onPublisherInput} {...register('publisher')} className="input-field" placeholder="Ej. O'Reilly Media" />
             {errors.publisher && <p className="mt-1 text-xs text-red-600">{errors.publisher.message}</p>}
           </div>
 
@@ -452,7 +453,7 @@ function BooksAdminContent() {
             <label htmlFor="book-year" className="mb-1 block text-xs font-semibold text-biblio-ink">
               Año de publicación *
             </label>
-            <input id="book-year" type="number" {...register('publicationYear')} className="input-field" />
+            <input id="book-year" type="text" inputMode="numeric" maxLength={4} onInput={onDigitsOnlyInput} {...register('publicationYear')} className="input-field" />
             {errors.publicationYear && <p className="mt-1 text-xs text-red-600">{errors.publicationYear.message}</p>}
           </div>
 
@@ -460,14 +461,16 @@ function BooksAdminContent() {
             <label htmlFor="book-language" className="mb-1 block text-xs font-semibold text-biblio-ink">
               Idioma
             </label>
-            <input id="book-language" {...register('language')} className="input-field" />
+            <input id="book-language" type="text" onInput={onLettersOnlyInput} {...register('language')} className="input-field" />
+            {errors.language && <p className="mt-1 text-xs text-red-600">{errors.language.message}</p>}
           </div>
 
           <div>
             <label htmlFor="book-pages" className="mb-1 block text-xs font-semibold text-biblio-ink">
               Páginas
             </label>
-            <input id="book-pages" type="number" {...register('pages')} className="input-field" />
+            <input id="book-pages" type="text" inputMode="numeric" maxLength={5} onInput={onDigitsOnlyInput} {...register('pages')} className="input-field" />
+            {errors.pages && <p className="mt-1 text-xs text-red-600">{errors.pages.message}</p>}
           </div>
 
           <div className="sm:col-span-2">

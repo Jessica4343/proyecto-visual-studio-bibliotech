@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LoadingState, EmptyState, ErrorBanner } from '@/components/ui/FeedbackStates';
 import { useToast } from '@/components/ui/ToastProvider';
 import { downloadPaymentReceiptPDF } from '@/lib/export/exporters';
+import { filterDecimalOnly } from '@/lib/inputFilters';
 
 export default function FinesAdminPage() {
   const { notify } = useToast();
@@ -207,12 +208,11 @@ export default function FinesAdminPage() {
             <label htmlFor="pay-amount" className="mb-1 block text-xs font-semibold text-biblio-ink">Monto recibido (USD) *</label>
             <input
               id="pay-amount"
-              type="number"
-              step="0.01"
-              min="0.01"
-              max={payTarget?.balance ?? undefined}
+              type="text"
+              inputMode="decimal"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(e) => setAmount(filterDecimalOnly(e.target.value))}
+              placeholder="0.00"
               className="input-field"
               required
             />

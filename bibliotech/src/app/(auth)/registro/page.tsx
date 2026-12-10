@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BookOpen, UserPlus } from 'lucide-react';
 import { registerReaderSchema } from '@/validators/schemas';
+import { onDigitsOnlyInput, onLettersOnlyInput } from '@/lib/inputFilters';
 import { z } from 'zod';
 
 type RegisterFormValues = z.infer<typeof registerReaderSchema>;
@@ -80,7 +81,14 @@ export default function RegisterPage() {
             <label htmlFor="fullName" className="mb-1 block text-sm font-medium text-biblio-ink">
               Nombre completo *
             </label>
-            <input id="fullName" type="text" {...register('fullName')} className="input-field" placeholder="Ej. Sofía Mendoza" />
+            <input
+              id="fullName"
+              type="text"
+              onInput={onLettersOnlyInput}
+              {...register('fullName')}
+              className="input-field"
+              placeholder="Ej. Sofía Mendoza"
+            />
             {errors.fullName && <p className="mt-1 text-xs text-red-600">{errors.fullName.message}</p>}
           </div>
 
@@ -88,7 +96,16 @@ export default function RegisterPage() {
             <label htmlFor="documentId" className="mb-1 block text-sm font-medium text-biblio-ink">
               Documento de identidad *
             </label>
-            <input id="documentId" type="text" {...register('documentId')} className="input-field" placeholder="1723456789" />
+            <input
+              id="documentId"
+              type="text"
+              inputMode="numeric"
+              maxLength={20}
+              onInput={onDigitsOnlyInput}
+              {...register('documentId')}
+              className="input-field"
+              placeholder="1723456789"
+            />
             {errors.documentId && <p className="mt-1 text-xs text-red-600">{errors.documentId.message}</p>}
           </div>
 
@@ -96,7 +113,17 @@ export default function RegisterPage() {
             <label htmlFor="phone" className="mb-1 block text-sm font-medium text-biblio-ink">
               Teléfono
             </label>
-            <input id="phone" type="tel" {...register('phone')} className="input-field" placeholder="0991234567" />
+            <input
+              id="phone"
+              type="tel"
+              inputMode="numeric"
+              maxLength={15}
+              onInput={onDigitsOnlyInput}
+              {...register('phone')}
+              className="input-field"
+              placeholder="0991234567"
+            />
+            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
           </div>
 
           <div className="sm:col-span-2">
