@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 import type {
@@ -62,6 +63,9 @@ function getDataFilePath(): string {
   const configured = process.env.BIBLIOTECH_DATA_FILE?.trim();
   if (configured) {
     return path.isAbsolute(configured) ? configured : path.join(process.cwd(), configured);
+  }
+  if (process.env.VERCEL === '1') {
+    return path.join(os.tmpdir(), 'bibliotech.db.json');
   }
   return path.join(process.cwd(), 'data', 'bibliotech.db.json');
 }

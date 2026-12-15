@@ -50,6 +50,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: pub.publicUrl }, { status: 201 });
     }
 
+    if (process.env.VERCEL === '1') {
+      const dataUri = `data:${file.type};base64,${bytes.toString('base64')}`;
+      return NextResponse.json({ url: dataUri }, { status: 201 });
+    }
+
     const dir = path.join(process.cwd(), 'public', 'uploads', 'covers');
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
