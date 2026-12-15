@@ -1,9 +1,15 @@
 import crypto from 'crypto';
 
-const DEFAULT_DEV_SECRET = 'bibliotech-local-dev-secret-change-in-production-32chars';
+// Secreto efímero aleatorio por proceso si no se configura BIBLIOTECH_SESSION_SECRET.
+// Nunca se usa una cadena predecible publicada en el código fuente.
+const EPHEMERAL_FALLBACK_SECRET = crypto.randomBytes(48).toString('hex');
 
 function getSessionSecret(): string {
-  return process.env.BIBLIOTECH_SESSION_SECRET?.trim() || DEFAULT_DEV_SECRET;
+  const envSecret = process.env.BIBLIOTECH_SESSION_SECRET?.trim();
+  if (envSecret && envSecret.length >= 32) {
+    return envSecret;
+  }
+  return EPHEMERAL_FALLBACK_SECRET;
 }
 
 export function hashPassword(password: string): string {

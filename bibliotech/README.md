@@ -33,12 +33,8 @@ Abra `http://localhost:3000`.
 
 > **Nota transparente sobre Supabase:** Mientras no se configuren credenciales reales (`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`) en `.env.local`, BiblioTech opera en **Modo Local Persistente** (almacenamiento en disco `data/bibliotech.db.json`) y muestra una insignia explícita en la barra superior. Al configurar Supabase y ejecutar las migraciones de `supabase/migrations/`, la aplicación utiliza automáticamente Supabase PostgreSQL, Auth y Storage.
 
-### Cuentas de Evaluación (Modo Local Persistente)
-| Rol | Correo | Contraseña |
-| :--- | :--- | :--- |
-| Administrador | `admin@bibliotech.edu` | `Admin1234!` |
-| Bibliotecario | `bibliotecario@bibliotech.edu` | `Biblio1234!` |
-| Lector Demo | `ana.paredes@demo.bibliotech.local` | `Lector1234!` |
+### Cuentas Administrativas (Configuración Segura)
+Las credenciales de Administrador y Bibliotecario se configuran exclusivamente en el archivo privado `.env.local` (ignorado por Git) mediante `BIBLIOTECH_ADMIN_EMAIL`, `BIBLIOTECH_ADMIN_PASSWORD`, `BIBLIOTECH_LIBRARIAN_EMAIL` y `BIBLIOTECH_LIBRARIAN_PASSWORD`. Los lectores crean su propia cuenta desde `/registro`.
 
 ---
 

@@ -14,15 +14,20 @@ export async function POST(request: Request) {
     const body = await parseSecureJson(request);
     const parsed = loginSchema.parse(body);
 
+    const ipLimit = checkRateLimit(`login-ip:${ip}`, 20, 5 * 60 * 1000);
     const rateKey = `login:${ip}:${parsed.email}`;
-    const limit = checkRateLimit(rateKey, 8, 5 * 60 * 1000);
-    if (!limit.allowed) {
+    const limit = checkRateLimit(rateKey, 6, 5 * 60 * 1000);
+    const accountKey = `login-acct:${parsed.email}`;
+    const accountLimit = checkRateLimit(accountKey, 10, 15 * 60 * 1000);
+
+    if (!ipLimit.allowed || !limit.allowed || !accountLimit.allowed) {
+      const retry = Math.max(ipLimit.retryAfterSeconds, limit.retryAfterSeconds, accountLimit.retryAfterSeconds);
       return NextResponse.json(
         {
-          error: `Demasiados intentos de inicio de sesión. Intente nuevamente en ${limit.retryAfterSeconds} segundos.`,
+          error: `Demasiados intentos fallidos. Acceso bloqueado temporalmente por ${retry} segundos.`,
           code: 'RATE_LIMITED',
         },
-        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+        { status: 429, headers: { 'Retry-After': String(retry) } }
       );
     }
 
@@ -50,6 +55,7 @@ export async function POST(request: Request) {
     }
 
     resetRateLimitKey(rateKey);
+    resetRateLimitKey(accountKey);
     await setLocalSessionCookie(user.id);
     return NextResponse.json({ ok: true, user });
   } catch (error) {

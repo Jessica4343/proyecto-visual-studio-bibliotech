@@ -30,6 +30,11 @@ export default defineConfig({
     env: {
       BIBLIOTECH_DATA_FILE: 'data/bibliotech.e2e.db.json',
       BIBLIOTECH_SESSION_SECRET: 'bibliotech-e2e-test-secret-key-2026-secure',
+      BIBLIOTECH_ADMIN_EMAIL: 'admin@bibliotech.edu',
+      BIBLIOTECH_ADMIN_PASSWORD: 'Admin1234!',
+      BIBLIOTECH_LIBRARIAN_EMAIL: 'bibliotecario@bibliotech.edu',
+      BIBLIOTECH_LIBRARIAN_PASSWORD: 'Biblio1234!',
+      BIBLIOTECH_DEMO_READER_PASSWORD: 'Lector1234!',
       NODE_ENV: 'production',
     },
   },

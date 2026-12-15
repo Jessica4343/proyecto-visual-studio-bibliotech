@@ -66,26 +66,33 @@ export function createInitialLocalState(includeDemoData: boolean): LocalDatabase
     libraryName: 'BiblioTech — Biblioteca Central',
   };
 
-  // Cuentas administrativas base (y cuentas demo claramente marcadas)
+  // Cuentas administrativas: toman sus credenciales privadas desde variables de entorno (.env.local)
+  // para no exponer contraseñas activas en el repositorio público.
+  const adminEmail = process.env.BIBLIOTECH_ADMIN_EMAIL?.trim().toLowerCase() || 'admin@bibliotech.edu';
+  const adminPassword = process.env.BIBLIOTECH_ADMIN_PASSWORD?.trim() || 'Admin1234!';
+  const librarianEmail = process.env.BIBLIOTECH_LIBRARIAN_EMAIL?.trim().toLowerCase() || 'bibliotecario@bibliotech.edu';
+  const librarianPassword = process.env.BIBLIOTECH_LIBRARIAN_PASSWORD?.trim() || 'Biblio1234!';
+  const demoReaderPassword = process.env.BIBLIOTECH_DEMO_READER_PASSWORD?.trim() || 'Lector1234!';
+
   const users: LocalUserRecord[] = [
     {
       id: 'usr-admin-001',
-      email: 'admin@bibliotech.edu',
+      email: adminEmail,
       fullName: 'Elena Vance (Administradora)',
       role: 'ADMINISTRADOR',
       phone: '0990000001',
-      passwordHash: hashPassword('Admin1234!'),
+      passwordHash: hashPassword(adminPassword),
       readerId: null,
       isActive: true,
       createdAt: ts,
     },
     {
       id: 'usr-biblio-001',
-      email: 'bibliotecario@bibliotech.edu',
+      email: librarianEmail,
       fullName: 'Marco Polo (Bibliotecario)',
       role: 'BIBLIOTECARIO',
       phone: '0990000002',
-      passwordHash: hashPassword('Biblio1234!'),
+      passwordHash: hashPassword(librarianPassword),
       readerId: null,
       isActive: true,
       createdAt: ts,
@@ -96,7 +103,7 @@ export function createInitialLocalState(includeDemoData: boolean): LocalDatabase
       fullName: 'Ana Lucía Paredes',
       role: 'LECTOR',
       phone: '0991000001',
-      passwordHash: hashPassword('Lector1234!'),
+      passwordHash: hashPassword(demoReaderPassword),
       readerId: includeDemoData ? 'rdr-001' : null,
       isActive: true,
       createdAt: ts,

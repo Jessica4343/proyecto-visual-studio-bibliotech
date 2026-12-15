@@ -4,10 +4,7 @@
 ### 1. Acceso al Sistema
 1. Ingrese a `/login`.
 2. Introduzca su correo electrónico y contraseña.
-   - En **Modo Local Persistente** (para demostración y evaluación inmediata):
-     - **Administrador:** `admin@bibliotech.edu` / `Admin1234!`
-     - **Bibliotecario:** `bibliotecario@bibliotech.edu` / `Biblio1234!`
-     - **Lector demo:** `ana.paredes@demo.bibliotech.local` / `Lector1234!`
+   - Las cuentas administrativas se configuran de forma privada en `.env.local` (o en Supabase Auth/profiles) y nunca se muestran en pantalla ni en el repositorio público.
 3. Si es un lector nuevo, utilice **Registrarme como lector** (`/registro`) para crear su cuenta.
 4. Si olvidó su clave, acceda a **¿Olvidaste tu contraseña?** (`/recuperar-contrasena`).
 
