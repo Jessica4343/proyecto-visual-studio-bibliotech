@@ -18,7 +18,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -117,42 +116,6 @@ export default function LoginPage() {
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
-
-        <div className="mt-6 rounded-xl border border-slate-200 bg-biblio-bg p-3.5 text-xs text-biblio-muted">
-          <p className="font-semibold text-biblio-ink">Accesos rápidos de evaluación (Modo Local):</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setValue('email', 'admin@bibliotech.edu');
-                setValue('password', 'Admin1234!');
-              }}
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 font-medium text-biblio-navy hover:border-biblio-primary"
-            >
-              Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setValue('email', 'bibliotecario@bibliotech.edu');
-                setValue('password', 'Biblio1234!');
-              }}
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 font-medium text-biblio-navy hover:border-biblio-primary"
-            >
-              Bibliotecario
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setValue('email', 'ana.paredes@demo.bibliotech.local');
-                setValue('password', 'Lector1234!');
-              }}
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 font-medium text-biblio-navy hover:border-biblio-primary"
-            >
-              Lector
-            </button>
-          </div>
-        </div>
 
         <div className="mt-6 flex items-center justify-between border-t border-biblio-border pt-4 text-sm">
           <Link href="/catalogo" className="font-medium text-biblio-muted hover:text-biblio-ink">
