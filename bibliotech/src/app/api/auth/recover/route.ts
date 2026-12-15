@@ -4,10 +4,21 @@ import { isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getRepository } from '@/repositories';
 import { handleApiError } from '@/lib/http/api';
+import { parseSecureJson } from '@/lib/security/guards';
+import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`recover:${ip}`, 5, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Demasiadas solicitudes de recuperación. Intente más tarde.', code: 'RATE_LIMITED' },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+      );
+    }
+
+    const body = await parseSecureJson(request);
     const parsed = forgotPasswordSchema.parse(body);
 
     if (isSupabaseConfigured()) {
@@ -19,7 +30,6 @@ export async function POST(request: Request) {
       await repo.requestPasswordRecovery?.(parsed.email);
     }
 
-    // Respuesta neutra para evitar enumeración de correos registrados
     return NextResponse.json({
       ok: true,
       message:

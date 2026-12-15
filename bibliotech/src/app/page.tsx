@@ -4,7 +4,10 @@ import { isStaffRole } from '@/lib/rbac/permissions';
 
 export default async function HomePage() {
   const user = await getServerSession();
-  if (user && isStaffRole(user.role)) {
+  if (!user) {
+    redirect('/login');
+  }
+  if (isStaffRole(user.role)) {
     redirect('/dashboard');
   }
   redirect('/catalogo');

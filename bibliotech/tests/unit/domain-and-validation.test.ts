@@ -28,6 +28,8 @@ import {
   filterIsbn,
   filterLettersOnly,
 } from '@/lib/inputFilters';
+import { checkRateLimit, resetRateLimitKey } from '@/lib/security/rateLimit';
+import { assertSafePayload, assertSameOrigin } from '@/lib/security/guards';
 import {
   assertAuthenticated,
   assertPermission,
@@ -324,5 +326,46 @@ describe('Control de acceso por roles (RBAC)', () => {
     expect(() => assertPermission(reader, 'fines:collect')).toThrow(DomainRuleError);
     expect(() => assertPermission(librarian, 'audit:view')).toThrow(DomainRuleError);
     expect(() => assertPermission(admin, 'audit:view')).not.toThrow();
+  });
+});
+
+describe('Defensa contra ataques (Rate Limit, CSRF, XSS, Prototype Pollution)', () => {
+  it('limita intentos excesivos de fuerza bruta con rate-limiter', () => {
+    const key = 'test-bruteforce-key';
+    resetRateLimitKey(key);
+    expect(checkRateLimit(key, 3, 60_000).allowed).toBe(true);
+    expect(checkRateLimit(key, 3, 60_000).allowed).toBe(true);
+    expect(checkRateLimit(key, 3, 60_000).allowed).toBe(true);
+    const blocked = checkRateLimit(key, 3, 60_000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimitKey(key);
+  });
+
+  it('bloquea payloads maliciosos XSS y Prototype Pollution', () => {
+    expect(() => assertSafePayload({ title: '<script>alert("xss")</script>' })).toThrow(/peligroso/i);
+    expect(() => assertSafePayload({ url: 'javascript:alert(1)' })).toThrow(/peligroso/i);
+    expect(() => assertSafePayload(JSON.parse('{"__proto__":{"isAdmin":true}}'))).toThrow(/reservada/i);
+    expect(() => assertSafePayload({ name: 'Sofía Mendoza', doc: '1723456789' })).not.toThrow();
+  });
+
+  it('bloquea solicitudes mutadoras con origen distinto (CSRF)', () => {
+    const evilReq = new Request('https://bibliotech.local/api/books', {
+      method: 'POST',
+      headers: {
+        host: 'bibliotech.local',
+        origin: 'https://atacante.evil',
+      },
+    });
+    expect(() => assertSameOrigin(evilReq)).toThrow(/CSRF/i);
+
+    const legitReq = new Request('https://bibliotech.local/api/books', {
+      method: 'POST',
+      headers: {
+        host: 'bibliotech.local',
+        origin: 'https://bibliotech.local',
+      },
+    });
+    expect(() => assertSameOrigin(legitReq)).not.toThrow();
   });
 });

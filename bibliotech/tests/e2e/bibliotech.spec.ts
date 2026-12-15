@@ -8,12 +8,33 @@ async function loginAs(page: Page, email: string, password: string) {
 }
 
 test.describe('BiblioTech — Suite End-to-End Integral', () => {
-  test('1. Bloquea acceso sin autenticación a rutas protegidas y API', async ({ page, request }) => {
+  test('1. Bloquea acceso sin autenticación a raíz, catálogo, rutas administrativas y API', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login/);
+
+    await page.goto('/catalogo');
+    await expect(page).toHaveURL(/\/login/);
+
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
 
-    const apiRes = await request.get('/api/readers');
-    expect(apiRes.status()).toBe(401);
+    const readersApi = await request.get('/api/readers');
+    expect(readersApi.status()).toBe(401);
+
+    const booksApi = await request.get('/api/books');
+    expect(booksApi.status()).toBe(401);
+
+    // Verifica que /registro filtra en vivo solo letras en nombre y solo números en documento/teléfono
+    await page.goto('/registro');
+    await page.fill('#fullName', 'Carlos999 Mendez!');
+    await expect(page.locator('#fullName')).toHaveValue('Carlos Mendez');
+    await page.fill('#documentId', 'abc1723456789xyz');
+    await expect(page.locator('#documentId')).toHaveValue('1723456789');
+    await page.fill('#phone', 'tel0998877665!');
+    await expect(page.locator('#phone')).toHaveValue('0998877665');
   });
 
   test('2. Control de permisos: Lector accede al catálogo digital pero NO a funciones administrativas', async ({
@@ -88,7 +109,7 @@ test.describe('BiblioTech — Suite End-to-End Integral', () => {
     await expect(page.locator('#rdr-phone')).toHaveValue('099123456');
     await page.fill('#rdr-email', uniqueEmail);
     await page.getByRole('button', { name: /^Guardar$/i }).click();
-    await expect(page.getByText(`Lector Prueba ${letterTag}`)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(uniqueEmail)).toBeVisible({ timeout: 10000 });
 
     // Registrar préstamo y luego devolución
     await page.goto('/prestamos');

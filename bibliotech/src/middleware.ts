@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 const PROTECTED_PREFIXES = [
+  '/catalogo',
   '/dashboard',
   '/libros',
   '/autores',
@@ -42,6 +43,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/catalogo/:path*',
     '/dashboard/:path*',
     '/libros/:path*',
     '/autores/:path*',

@@ -4,6 +4,7 @@ import { getServerSession } from '@/lib/auth/session';
 import { assertAuthenticated, assertPermission, isStaffRole } from '@/lib/rbac/permissions';
 import { createLoanSchema } from '@/validators/schemas';
 import { handleApiError } from '@/lib/http/api';
+import { parseSecureJson } from '@/lib/security/guards';
 
 export async function GET(request: Request) {
   try {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
   try {
     const user = await getServerSession();
     assertPermission(user, 'loans:manage');
-    const body = await request.json();
+    const body = await parseSecureJson(request);
     const parsed = createLoanSchema.parse(body);
     const loan = await getRepository().createLoan(
       {

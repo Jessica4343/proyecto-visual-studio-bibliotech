@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getRepository } from '@/repositories';
 import { getServerSession } from '@/lib/auth/session';
-import { assertPermission } from '@/lib/rbac/permissions';
+import { assertAuthenticated, assertPermission } from '@/lib/rbac/permissions';
 import { bookSchema } from '@/validators/schemas';
 import { handleApiError } from '@/lib/http/api';
+import { assertSameOrigin, parseSecureJson } from '@/lib/security/guards';
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const user = await getServerSession();
+    assertAuthenticated(user);
     const { id } = await context.params;
     const book = await getRepository().getBookById(id);
     if (!book) {
@@ -23,7 +26,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     const user = await getServerSession();
     assertPermission(user, 'catalog:write');
     const { id } = await context.params;
-    const body = await request.json();
+    const body = await parseSecureJson(request);
     const parsed = bookSchema.parse(body);
     const updated = await getRepository().updateBook(
       id,
@@ -49,8 +52,9 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   }
 }
 
-export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    assertSameOrigin(request);
     const user = await getServerSession();
     assertPermission(user, 'catalog:write');
     const { id } = await context.params;

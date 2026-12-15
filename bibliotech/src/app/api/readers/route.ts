@@ -4,6 +4,7 @@ import { getServerSession } from '@/lib/auth/session';
 import { assertPermission } from '@/lib/rbac/permissions';
 import { readerSchema } from '@/validators/schemas';
 import { handleApiError } from '@/lib/http/api';
+import { parseSecureJson } from '@/lib/security/guards';
 import type { ReaderStatus } from '@/types/models';
 
 export async function GET(request: Request) {
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   try {
     const user = await getServerSession();
     assertPermission(user, 'readers:write');
-    const body = await request.json();
+    const body = await parseSecureJson(request);
     const parsed = readerSchema.parse(body);
     const created = await getRepository().createReader(
       {

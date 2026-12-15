@@ -69,7 +69,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" autoComplete="off" noValidate>
           <div>
             <label htmlFor="email" className="mb-1 block text-sm font-medium text-biblio-ink">
               Correo electrónico
@@ -79,8 +79,8 @@ export default function LoginPage() {
               <input
                 id="email"
                 type="email"
-                autoComplete="email"
-                placeholder="usuario@bibliotech.edu"
+                autoComplete="off"
+                placeholder="Ingrese su correo electrónico"
                 {...register('email')}
                 className="input-field pl-9"
               />
@@ -102,8 +102,8 @@ export default function LoginPage() {
               <input
                 id="password"
                 type="password"
-                autoComplete="current-password"
-                placeholder="••••••••"
+                autoComplete="new-password"
+                placeholder="Ingrese su contraseña"
                 {...register('password')}
                 className="input-field pl-9"
               />
@@ -117,12 +117,10 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-biblio-border pt-4 text-sm">
-          <Link href="/catalogo" className="font-medium text-biblio-muted hover:text-biblio-ink">
-            Explorar catálogo
-          </Link>
-          <Link href="/registro" className="font-semibold text-biblio-primary hover:underline">
-            Registrarme como lector
+        <div className="mt-6 flex flex-col items-center gap-2 border-t border-biblio-border pt-4 text-center text-sm">
+          <p className="text-xs text-biblio-muted">¿Aún no tienes una cuenta en BiblioTech?</p>
+          <Link href="/registro" className="btn-secondary w-full py-2 text-biblio-primary">
+            Crear cuenta nueva
           </Link>
         </div>
       </div>

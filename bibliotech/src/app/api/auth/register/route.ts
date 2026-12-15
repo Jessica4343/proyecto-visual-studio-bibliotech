@@ -5,10 +5,26 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getRepository } from '@/repositories';
 import { setLocalSessionCookie } from '@/lib/auth/session';
 import { handleApiError } from '@/lib/http/api';
+import { parseSecureJson } from '@/lib/security/guards';
+import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`register:${ip}`, 6, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          error: `Demasiados registros desde esta red. Intente nuevamente en ${limit.retryAfterSeconds} segundos.`,
+          code: 'RATE_LIMITED',
+        },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+      );
+    }
+
+    const body = await parseSecureJson(request);
+    // El esquema Zod descarta cualquier intento de inyectar "role" desde el cliente;
+    // el servidor SIEMPRE asigna el rol LECTOR.
     const parsed = registerReaderSchema.parse(body);
 
     if (isSupabaseConfigured()) {

@@ -1,5 +1,23 @@
 import type React from 'react';
 
+const CONTROL_KEYS = new Set([
+  'Backspace',
+  'Delete',
+  'Tab',
+  'Enter',
+  'Escape',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'Home',
+  'End',
+]);
+
+function isNavigationOrShortcut(e: React.KeyboardEvent<HTMLInputElement>): boolean {
+  return CONTROL_KEYS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey;
+}
+
 export function filterLettersOnly(value: string): string {
   return value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, '');
 }
@@ -48,6 +66,13 @@ export function onLettersOnlyInput(e: React.FormEvent<HTMLInputElement>): void {
   applyFilter(e, filterLettersOnly);
 }
 
+export function onLettersOnlyKeyDown(e: React.KeyboardEvent<HTMLInputElement>): void {
+  if (isNavigationOrShortcut(e)) return;
+  if (e.key.length === 1 && !/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]$/.test(e.key)) {
+    e.preventDefault();
+  }
+}
+
 export function onAuthorNameInput(e: React.FormEvent<HTMLInputElement>): void {
   applyFilter(e, filterAuthorName);
 }
@@ -62,6 +87,13 @@ export function onPublisherInput(e: React.FormEvent<HTMLInputElement>): void {
 
 export function onDigitsOnlyInput(e: React.FormEvent<HTMLInputElement>): void {
   applyFilter(e, filterDigitsOnly);
+}
+
+export function onDigitsOnlyKeyDown(e: React.KeyboardEvent<HTMLInputElement>): void {
+  if (isNavigationOrShortcut(e)) return;
+  if (e.key.length === 1 && !/^\d$/.test(e.key)) {
+    e.preventDefault();
+  }
 }
 
 export function onIsbnInput(e: React.FormEvent<HTMLInputElement>): void {

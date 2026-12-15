@@ -7,7 +7,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BookOpen, UserPlus } from 'lucide-react';
 import { registerReaderSchema } from '@/validators/schemas';
-import { onDigitsOnlyInput, onLettersOnlyInput } from '@/lib/inputFilters';
+import {
+  onDigitsOnlyInput,
+  onDigitsOnlyKeyDown,
+  onLettersOnlyInput,
+  onLettersOnlyKeyDown,
+} from '@/lib/inputFilters';
 import { z } from 'zod';
 
 type RegisterFormValues = z.infer<typeof registerReaderSchema>;
@@ -76,14 +81,16 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4 sm:grid-cols-2" autoComplete="off" noValidate>
           <div className="sm:col-span-2">
             <label htmlFor="fullName" className="mb-1 block text-sm font-medium text-biblio-ink">
-              Nombre completo *
+              Nombre completo * <span className="text-xs font-normal text-biblio-muted">(solo letras)</span>
             </label>
             <input
               id="fullName"
               type="text"
+              autoComplete="off"
+              onKeyDown={onLettersOnlyKeyDown}
               onInput={onLettersOnlyInput}
               {...register('fullName')}
               className="input-field"
@@ -94,13 +101,15 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="documentId" className="mb-1 block text-sm font-medium text-biblio-ink">
-              Documento de identidad *
+              Documento de identidad * <span className="text-xs font-normal text-biblio-muted">(solo números)</span>
             </label>
             <input
               id="documentId"
               type="text"
               inputMode="numeric"
+              autoComplete="off"
               maxLength={20}
+              onKeyDown={onDigitsOnlyKeyDown}
               onInput={onDigitsOnlyInput}
               {...register('documentId')}
               className="input-field"
@@ -111,13 +120,15 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="phone" className="mb-1 block text-sm font-medium text-biblio-ink">
-              Teléfono
+              Teléfono <span className="text-xs font-normal text-biblio-muted">(solo números)</span>
             </label>
             <input
               id="phone"
               type="tel"
               inputMode="numeric"
+              autoComplete="off"
               maxLength={15}
+              onKeyDown={onDigitsOnlyKeyDown}
               onInput={onDigitsOnlyInput}
               {...register('phone')}
               className="input-field"
@@ -165,12 +176,9 @@ export default function RegisterPage() {
           </div>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-biblio-border pt-4 text-sm">
-          <Link href="/catalogo" className="text-biblio-muted hover:text-biblio-ink">
-            Volver al catálogo
-          </Link>
+        <div className="mt-6 flex items-center justify-center border-t border-biblio-border pt-4 text-sm">
           <Link href="/login" className="font-semibold text-biblio-primary hover:underline">
-            Ya tengo cuenta
+            ¿Ya tienes cuenta? Iniciar sesión
           </Link>
         </div>
       </div>

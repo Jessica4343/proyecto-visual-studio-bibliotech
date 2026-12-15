@@ -4,6 +4,7 @@ import { getServerSession } from '@/lib/auth/session';
 import { assertAuthenticated, isStaffRole } from '@/lib/rbac/permissions';
 import { createReservationSchema } from '@/validators/schemas';
 import { handleApiError } from '@/lib/http/api';
+import { parseSecureJson } from '@/lib/security/guards';
 import { DomainRuleError } from '@/domain/rules';
 
 export async function GET(request: Request) {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
   try {
     const user = await getServerSession();
     assertAuthenticated(user);
-    const body = await request.json();
+    const body = await parseSecureJson(request);
     const parsed = createReservationSchema.parse(body);
 
     const targetReaderId = isStaffRole(user.role)
